@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+ui/node_modules/
+
+# Database (don't commit data)
+*.db
+*.db-shm
+*.db-wal
+
+# WhatsApp session (contains auth keys — never commit)
+wa-session/
+.wwebjs_auth/
+.wwebjs_cache/
+
+# Generated files
+www/
+static/pdfs/
+
+# Environment secrets
+.env
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+dist/

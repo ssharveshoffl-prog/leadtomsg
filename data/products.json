@@ -1,0 +1,226 @@
+[
+  {
+    "product_id": "DRL-tile-adhesive-c2-001",
+    "name": "DURAL C2 Tile Adhesive",
+    "category": "Tile Adhesive",
+    "description": "High-performance C2 grade tile adhesive for ceramic, porcelain, and natural stone tiles. Suitable for wet areas.",
+    "specifications": {
+      "grade": "C2",
+      "coverage": "4–5 kg/m²",
+      "open_time": "20 min",
+      "setting_time": "24 hrs"
+    },
+    "price": 380.0,
+    "unit": "25kg bag",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "product_id": "DRL-epoxy-grout-002",
+    "name": "DURAL Epoxy Grout",
+    "category": "Grout",
+    "description": "Chemical-resistant epoxy grout for joints 1–10mm. Ideal for commercial kitchens and industrial floors.",
+    "specifications": {
+      "type": "Epoxy",
+      "joint_width": "1–10mm",
+      "chemical_resistance": "Yes"
+    },
+    "price": 650.0,
+    "unit": "5kg kit",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "product_id": "DRL-waterproof-membrane-003",
+    "name": "DURAL Waterproofing Membrane",
+    "category": "Waterproofing",
+    "description": "Single-component cementitious flexible waterproofing membrane for bathrooms, terraces, and basements.",
+    "specifications": {
+      "layers": "2",
+      "coverage": "1.5–2 kg/m²",
+      "drying_time": "4 hrs"
+    },
+    "price": 1250.0,
+    "unit": "20kg pail",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "product_id": "DRL-floor-primer-004",
+    "name": "DURAL Floor Primer",
+    "category": "Primer",
+    "description": "Deep penetrating acrylic primer for absorbent substrates before tile adhesive or screed application.",
+    "specifications": {
+      "dilution": "1:3 with water",
+      "coverage": "8–10 m²/L"
+    },
+    "price": 320.0,
+    "unit": "5L can",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "product_id": "DRL-self-leveling-005",
+    "name": "DURAL Self-Leveling Compound",
+    "category": "Floor Screed",
+    "description": "Fast-setting self-leveling floor compound for smoothing uneven subfloors before flooring installation.",
+    "specifications": {
+      "thickness": "2–20mm",
+      "setting_time": "3 hrs",
+      "walk_on": "4 hrs"
+    },
+    "price": 560.0,
+    "unit": "25kg bag",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "product_id": "DRL-expansion-joint-006",
+    "name": "DURAL Expansion Joint Profile",
+    "category": "Expansion Joints",
+    "description": "Aluminum expansion joint profile for large-format tile installations. Accommodates movement up to 5mm.",
+    "specifications": {
+      "material": "Aluminum",
+      "height": "8mm",
+      "length": "2.5m"
+    },
+    "price": 180.0,
+    "unit": "piece",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "product_id": "DRL-tile-spacer-007",
+    "name": "DURAL Tile Spacers 3mm",
+    "category": "Tile Accessories",
+    "description": "Cross-shaped tile spacers for uniform grout joint width during tile laying.",
+    "specifications": {
+      "size": "3mm",
+      "pack": "250 pieces"
+    },
+    "price": 95.0,
+    "unit": "pack",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "product_id": "DRL-skirting-profile-008",
+    "name": "DURAL Stainless Steel Skirting Profile",
+    "category": "Skirting",
+    "description": "Brushed stainless steel skirting profile for clean wall-floor transitions in commercial spaces.",
+    "specifications": {
+      "material": "304 SS",
+      "height": "60mm",
+      "length": "2.5m"
+    },
+    "price": 420.0,
+    "unit": "piece",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "product_id": "DRL-underlayment-009",
+    "name": "DURAL Acoustic Underlayment",
+    "category": "Underlayment",
+    "description": "5mm foam underlayment with acoustic and thermal insulation for laminate and engineered wood flooring.",
+    "specifications": {
+      "thickness": "5mm",
+      "impact_sound": "19dB",
+      "coverage": "roll 15m²"
+    },
+    "price": 380.0,
+    "unit": "roll",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "product_id": "DRL-stair-nosing-010",
+    "name": "DURAL Stair Nosing Profile",
+    "category": "Stair Profiles",
+    "description": "Safety stair nosing with anti-slip insert for tile-finished staircases.",
+    "specifications": {
+      "material": "Anodized aluminum",
+      "insert": "PVC anti-slip",
+      "length": "2.5m"
+    },
+    "price": 290.0,
+    "unit": "piece",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "product_id": "DRL-ceramic-tile-011",
+    "name": "Ceramic Wall Tile 300×600",
+    "category": "Ceramic Tiles",
+    "description": "Glazed ceramic wall tiles for bathrooms and kitchens. Available in multiple finishes.",
+    "specifications": {
+      "size": "300×600mm",
+      "thickness": "8mm",
+      "finish": "Glossy"
+    },
+    "price": 620.0,
+    "unit": "sqm",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "product_id": "DRL-porcelain-tile-012",
+    "name": "Porcelain Floor Tile 600×600",
+    "category": "Porcelain Tiles",
+    "description": "Full-body porcelain floor tiles with R10 slip resistance rating for commercial and residential use.",
+    "specifications": {
+      "size": "600×600mm",
+      "thickness": "10mm",
+      "slip_rating": "R10"
+    },
+    "price": 920.0,
+    "unit": "sqm",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "product_id": "DRL-natural-stone-013",
+    "name": "Marble Effect Vitrified Tile",
+    "category": "Vitrified Tiles",
+    "description": "Large format vitrified tiles with realistic marble-effect digital printing.",
+    "specifications": {
+      "size": "800×800mm",
+      "finish": "Polished",
+      "water_absorption": "<0.5%"
+    },
+    "price": 1450.0,
+    "unit": "sqm",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "product_id": "DRL-joint-sealant-014",
+    "name": "DURAL Silicone Sealant",
+    "category": "Sealants",
+    "description": "Sanitary-grade silicone sealant for sanitary joints around bathtubs, showers, and basins.",
+    "specifications": {
+      "type": "Sanitary silicone",
+      "movement": "±25%",
+      "fungicide": "Yes"
+    },
+    "price": 145.0,
+    "unit": "tube 300ml",
+    "image_url": "",
+    "is_active": true
+  },
+  {
+    "product_id": "DRL-mosaic-tile-015",
+    "name": "Glass Mosaic Tile 300×300",
+    "category": "Mosaic Tiles",
+    "description": "Iridescent glass mosaic tiles for feature walls, swimming pools, and accent applications.",
+    "specifications": {
+      "chip_size": "25×25mm",
+      "sheet_size": "300×300mm",
+      "finish": "Iridescent"
+    },
+    "price": 1800.0,
+    "unit": "sqm",
+    "image_url": "",
+    "is_active": true
+  }
+]
