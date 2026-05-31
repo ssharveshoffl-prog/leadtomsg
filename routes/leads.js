@@ -81,20 +81,31 @@ router.post('/', async (req, res) => {
 })
 
 // POST /api/leads/upload-csv
+const SAFE_BATCH = 5
 router.post('/upload-csv', upload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ detail: 'No file uploaded' })
   let parsed
   try { parsed = parseCSV(req.file.buffer) }
   catch (e) { return res.status(400).json({ detail: e.message }) }
 
+  const warned = parsed.valid.length > SAFE_BATCH
   const ids = []
+
   for (const data of parsed.valid) {
     const r = db.prepare(`INSERT INTO leads (name, phone, email, product_category, notes, status) VALUES (?, ?, ?, ?, ?, 'pending')`).run(data.name, data.phone, data.email || null, data.product_category, data.notes || null)
     ids.push(r.lastInsertRowid)
     processLead(r.lastInsertRowid, req)
   }
 
-  res.json({ created: ids.length, invalid_rows: parsed.invalid.length, lead_ids: ids, errors: parsed.invalid })
+  res.json({
+    created: ids.length,
+    invalid_rows: parsed.invalid.length,
+    lead_ids: ids,
+    errors: parsed.invalid,
+    warning: warned
+      ? `⚠️ You uploaded ${parsed.valid.length} leads. WhatsApp may flag and ban your number for bulk messaging. We recommend sending to a maximum of ${SAFE_BATCH} people per session.`
+      : null,
+  })
 })
 
 // POST /api/leads/:id/retry

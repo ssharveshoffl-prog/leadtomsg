@@ -1,10 +1,10 @@
 const router = require('express').Router()
 const { db } = require('../database/db')
 const { sendWhatsAppMessage, sendFollowup, buildInitialMessage, buildFollowupMessage } = require('../services/whatsappService')
-const { getStatus, getQR, disconnect, initClient } = require('../services/whatsappClient')
+const { getStatus, getQR, disconnect, initClient, getSendStats } = require('../services/whatsappClient')
 
 // ── WhatsApp connection status & QR ──────────────────────────────────────────
-router.get('/status', (req, res) => res.json(getStatus()))
+router.get('/status', (req, res) => res.json({ ...getStatus(), ...getSendStats() }))
 
 router.get('/qr', (req, res) => {
   const qr = getQR()

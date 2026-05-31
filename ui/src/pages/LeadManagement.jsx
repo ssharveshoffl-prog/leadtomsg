@@ -1,16 +1,15 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import { leadsApi } from '../services/api'
+import { leadsApi, whatsappApi } from '../services/api'
 import StatusBadge from '../components/StatusBadge'
 import LoadingSpinner from '../components/LoadingSpinner'
+import WAWarningBanner from '../components/WAWarningBanner'
 import toast from 'react-hot-toast'
-import {
-  RefreshCw, Trash2, Eye, Search, Plus, X,
-  FileText, PenLine, Upload, ChevronDown,
-} from 'lucide-react'
+import { AlertTriangle, RefreshCw, Trash2, Eye, Search, Plus, X, FileText, PenLine, Upload } from 'lucide-react'
 import { useDropzone } from 'react-dropzone'
 
 const STATUSES = ['all', 'pending', 'sent', 'failed']
+const SAFE_BATCH = 5
 const EMPTY_FORM = { name: '', phone: '', email: '', product_category: '', notes: '' }
 
 // ── Inline Add-Lead Panel ────────────────────────────────────────────────────
@@ -152,13 +151,21 @@ function AddLeadPanel({ onClose, onSaved }) {
           )}
 
           {csvResult && (
-            <div className="rounded-lg border border-green-200 bg-green-50 p-4 space-y-1">
-              <p className="text-sm font-semibold text-green-800">Upload complete</p>
-              <p className="text-sm text-green-700">✓ {csvResult.created} lead(s) created and processing started</p>
-              {csvResult.invalid_rows > 0 && (
-                <p className="text-sm text-amber-700">⚠ {csvResult.invalid_rows} invalid row(s) skipped</p>
+            <div className="space-y-2">
+              <div className="rounded-lg border border-green-200 bg-green-50 p-4 space-y-1">
+                <p className="text-sm font-semibold text-green-800">Upload complete</p>
+                <p className="text-sm text-green-700">✓ {csvResult.created} lead(s) created and processing started</p>
+                {csvResult.invalid_rows > 0 && (
+                  <p className="text-sm text-amber-700">⚠ {csvResult.invalid_rows} invalid row(s) skipped</p>
+                )}
+              </div>
+              {csvResult.warning && (
+                <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-red-500" />
+                  <p>{csvResult.warning}</p>
+                </div>
               )}
-              <button onClick={onClose} className="btn-secondary mt-2 text-xs">Close</button>
+              <button onClick={onClose} className="btn-secondary text-xs">Close</button>
             </div>
           )}
 
@@ -180,6 +187,8 @@ export default function LeadManagement() {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
   const [showAdd, setShowAdd] = useState(false)
+  const [warnDismissed, setWarnDismissed] = useState(() => sessionStorage.getItem('waDismissed') === '1')
+  const [sendStats, setSendStats] = useState(null)
   const PAGE_SIZE = 20
 
   const fetchLeads = useCallback(() => {
@@ -190,6 +199,14 @@ export default function LeadManagement() {
   }, [filter, page])
 
   useEffect(() => { fetchLeads() }, [fetchLeads])
+
+  useEffect(() => {
+    whatsappApi.status().then(r => setSendStats(r.data)).catch(() => {})
+    const t = setInterval(() => whatsappApi.status().then(r => setSendStats(r.data)).catch(() => {}), 10_000)
+    return () => clearInterval(t)
+  }, [])
+
+  const dismissWarn = () => { sessionStorage.setItem('waDismissed', '1'); setWarnDismissed(true) }
 
   const handleDelete = async (id) => {
     if (!confirm('Delete this lead and all its data?')) return
@@ -213,6 +230,37 @@ export default function LeadManagement() {
 
   return (
     <div className="space-y-5">
+
+      {/* Safety warning banner */}
+      <WAWarningBanner dismissed={warnDismissed} onDismiss={dismissWarn} />
+
+      {/* Send-rate meter */}
+      {sendStats && (
+        <div className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-sm ${
+          sendStats.sentThisHour >= SAFE_BATCH
+            ? 'border-red-200 bg-red-50 text-red-800'
+            : 'border-gray-200 bg-white text-gray-600'
+        }`}>
+          <div className="flex items-center gap-2">
+            <AlertTriangle className={`h-4 w-4 ${sendStats.sentThisHour >= SAFE_BATCH ? 'text-red-500' : 'text-gray-400'}`} />
+            <span>
+              Sent this hour: <strong>{sendStats.sentThisHour}</strong> / {sendStats.hourLimit}
+            </span>
+            {sendStats.sentThisHour >= SAFE_BATCH && (
+              <span className="text-xs font-medium text-red-700">
+                — slow down, your number may get flagged
+              </span>
+            )}
+          </div>
+          <div className="h-2 w-32 overflow-hidden rounded-full bg-gray-200">
+            <div
+              className={`h-2 rounded-full transition-all ${sendStats.sentThisHour >= SAFE_BATCH ? 'bg-red-500' : 'bg-green-500'}`}
+              style={{ width: `${Math.min((sendStats.sentThisHour / sendStats.hourLimit) * 100, 100)}%` }}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

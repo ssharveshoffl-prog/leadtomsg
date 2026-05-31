@@ -75,14 +75,50 @@ function initClient() {
   })
 }
 
+// ── Rate-limit tracking ───────────────────────────────────────────────────────
+const SAFE_BATCH_LIMIT = 5          // warn above this
+const MIN_DELAY_MS     = 8_000      // minimum 8s between sends
+const HOUR_LIMIT       = 20         // hard stop above this per hour
+
+let _lastSentAt   = 0
+let _sentThisHour = 0
+let _hourResetAt  = Date.now()
+
+function _resetHourIfNeeded() {
+  if (Date.now() - _hourResetAt > 3_600_000) {
+    _sentThisHour = 0
+    _hourResetAt  = Date.now()
+  }
+}
+
 async function sendMessage(phone, text) {
   if (_status !== 'ready' || !client) {
     throw new Error('WhatsApp not connected. Scan the QR code in Settings → WhatsApp Connection.')
   }
-  // Format: strip non-digits, append @c.us
+
+  _resetHourIfNeeded()
+  if (_sentThisHour >= HOUR_LIMIT) {
+    throw new Error(`⚠️ Hourly send limit (${HOUR_LIMIT}) reached. Wait before sending more to protect your number.`)
+  }
+
+  // Enforce minimum gap between sends
+  const gap = Date.now() - _lastSentAt
+  if (gap < MIN_DELAY_MS) {
+    await new Promise(r => setTimeout(r, MIN_DELAY_MS - gap))
+  }
+
   const digits = phone.replace(/\D/g, '')
   const chatId = digits + '@c.us'
   await client.sendMessage(chatId, text)
+
+  _lastSentAt = Date.now()
+  _sentThisHour++
+  console.log(`[WA] Sent to ${digits} (${_sentThisHour}/${HOUR_LIMIT} this hour)`)
+}
+
+function getSendStats() {
+  _resetHourIfNeeded()
+  return { sentThisHour: _sentThisHour, hourLimit: HOUR_LIMIT, safeBatchLimit: SAFE_BATCH_LIMIT }
 }
 
 async function disconnect() {
@@ -94,4 +130,4 @@ async function disconnect() {
   _qrDataUrl = null
 }
 
-module.exports = { initClient, sendMessage, getStatus, getQR, disconnect }
+module.exports = { initClient, sendMessage, getStatus, getQR, disconnect, getSendStats }
