@@ -6,6 +6,7 @@ const { parseCSV } = require('../services/csvParser')
 const { matchProducts } = require('../services/productMatcher')
 const { generateQuotation } = require('../services/quotationGenerator')
 const { sendWhatsAppMessage } = require('../services/whatsappService')
+const queue = require('../services/sendQueue')
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } })
 
@@ -23,7 +24,7 @@ function getLeadFull(id, req) {
   return { ...lead, quotation: quotation || null, last_message: lastMsg || null }
 }
 
-// ── Process lead in background ────────────────────────────────────────────
+// ── Process single lead ───────────────────────────────────────────────────
 async function processLead(leadId, req) {
   const lead = db.prepare('SELECT * FROM leads WHERE id=?').get(leadId)
   if (!lead) return
@@ -57,6 +58,9 @@ router.get('/', (req, res) => {
   res.json({ total, leads: leads.map(l => getLeadFull(l.id, req)) })
 })
 
+// Wire queue after processLead is defined (function hoisting handles this)
+queue.init(processLead)
+
 // GET /api/leads/:id
 router.get('/:id', (req, res) => {
   const lead = getLeadFull(req.params.id, req)
@@ -77,7 +81,7 @@ router.post('/', async (req, res) => {
   `).run(data.name.trim(), phone, data.email || null, data.product_category.trim(), data.notes || null)
 
   res.json({ message: 'Lead created and processing started', lead_id: result.lastInsertRowid })
-  processLead(result.lastInsertRowid, req) // fire and forget
+  queue.add(result.lastInsertRowid, req, 1)   // single manual entry — no bulk delay
 })
 
 // POST /api/leads/upload-csv
@@ -88,23 +92,29 @@ router.post('/upload-csv', upload.single('file'), async (req, res) => {
   try { parsed = parseCSV(req.file.buffer) }
   catch (e) { return res.status(400).json({ detail: e.message }) }
 
-  const warned = parsed.valid.length > SAFE_BATCH
-  const ids = []
+  const count  = parsed.valid.length
+  const warned = count > SAFE_BATCH
+  const ids    = []
 
   for (const data of parsed.valid) {
     const r = db.prepare(`INSERT INTO leads (name, phone, email, product_category, notes, status) VALUES (?, ?, ?, ?, ?, 'pending')`).run(data.name, data.phone, data.email || null, data.product_category, data.notes || null)
     ids.push(r.lastInsertRowid)
-    processLead(r.lastInsertRowid, req)
+    // Pass total count so queue knows to use 30s delay if count > 3
+    queue.add(r.lastInsertRowid, req, count)
   }
 
+  const delayNote = count > 3
+    ? ` Sends are queued with a 30-second interval to protect your number.`
+    : ''
+
   res.json({
-    created: ids.length,
+    created: count,
     invalid_rows: parsed.invalid.length,
     lead_ids: ids,
     errors: parsed.invalid,
     warning: warned
-      ? `⚠️ You uploaded ${parsed.valid.length} leads. WhatsApp may flag and ban your number for bulk messaging. We recommend sending to a maximum of ${SAFE_BATCH} people per session.`
-      : null,
+      ? `⚠️ You uploaded ${count} leads. WhatsApp may flag and ban your number for bulk messaging. We recommend a maximum of ${SAFE_BATCH} per session.${delayNote}`
+      : count > 3 ? `Queued ${count} leads with 30-second intervals between sends.` : null,
   })
 })
 
@@ -114,7 +124,7 @@ router.post('/:id/retry', async (req, res) => {
   if (!lead) return res.status(404).json({ detail: 'Lead not found' })
   db.prepare(`UPDATE leads SET status='pending' WHERE id=?`).run(lead.id)
   res.json({ message: 'Retry started', lead_id: lead.id })
-  processLead(lead.id, req)
+  queue.add(lead.id, req, 1)
 })
 
 // DELETE /api/leads/:id

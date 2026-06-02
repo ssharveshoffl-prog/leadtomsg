@@ -7,7 +7,8 @@ ui/node_modules/
 *.db-shm
 *.db-wal
 
-# WhatsApp session (contains auth keys — never commit)
+# WhatsApp auth (contains keys — never commit)
+wa-auth/
 wa-session/
 .wwebjs_auth/
 .wwebjs_cache/

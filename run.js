@@ -54,7 +54,13 @@ async function startServer(port) {
   console.log('─'.repeat(50))
   console.log(`  LeadToWA MSG  →  http://localhost:${port}`)
   console.log('─'.repeat(50))
-  const child = spawn('node', ['--experimental-sqlite', 'server.js'], {
+  // Memory flags: cap heap at 380MB to stay safe under 500MB total RSS
+  const child = spawn('node', [
+    '--experimental-sqlite',
+    '--max-old-space-size=380',
+    '--optimize-for-size',
+    'server.js',
+  ], {
     cwd: ROOT,
     env: { ...process.env, PORT: String(port) },
     stdio: 'inherit',
